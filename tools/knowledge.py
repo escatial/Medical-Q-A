@@ -38,7 +38,7 @@ def _normalize_for_dedup(q: str, a: str) -> str:
 def _chunk_text(text: str, size: int, overlap: int) -> List[str]:
     if size <= 0 or len(text) <= size:
         return [text]
-    chunks = []
+    chunks = [] 
     start = 0
     while start < len(text):
         end = start + size
@@ -230,7 +230,7 @@ def build_index(
     # 写入向量库
     if vectorstore is None:
         if all_docs:
-            vectorstore = Chroma.from_documents(
+            vectorstore = Ch roma.from_documents(
                 documents=all_docs,
                 embedding=embeddings,
                 persist_directory=persist_dir,

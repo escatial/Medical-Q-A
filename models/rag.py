@@ -8,7 +8,7 @@ import pandas as pd
 from langchain_chroma import Chroma
 from langchain_huggingface import HuggingFaceEmbeddings
 from langchain.prompts import PromptTemplate
-from langchain.chains.retrieval_qa.base import RetrievalQA
+from langchain.chains.retrieval_qa.base import RetrievalQA # 检索→生成
 from langchain_core.documents import Document
 
 # 兜底：把项目根目录加入 sys.path，支持直接运行本文件
@@ -22,10 +22,10 @@ from models.llm import LLInitializer
 
 
 def _clean_text(s: str) -> str:
-    if not isinstance(s, str):
+    if not isinstance(s, str):  # 如果不是str，返回空字符串，如果是str，则继续
         return ""
     s = s.strip()
-    s = re.sub(r"\s+", " ", s)
+    s = re.sub(r"\s+", " ", s) # 将内部的多个空格替换为单个空格
     return s
 
 
@@ -250,7 +250,10 @@ class RagSystem:
 
         # 使用 MMR 检索以提升多样性
         retriever = self.vectorstore.as_retriever(
-            search_type="mmr",
+            # 默认similarity，余弦相似度 -下策
+            # similarity_score_threshold带相似度阈值的相似度搜索 上策
+            
+            search_type="mmr",  # 最大边际相关性 中策
             search_kwargs={
                 "k": cfg["top_k"],
                 "fetch_k": max(cfg["top_k"] * 5, 50),
@@ -287,11 +290,11 @@ class RagSystem:
 
         sources = []
         for d in source_docs:
-            md = d.metadata or {}
-            text = d.page_content or ""
-            m = re.search(r"问题：(.*?)\n回答：(.*)", text, re.S)
-            quote_question = m.group(1).strip() if m else (md.get("question") or "")
-            quote_answer = m.group(2).strip() if m else text.strip()
+            md = d.metadata or {}   # 获取文档 d 的元数据（metadata），比如文件名、页码、标题等。
+            text = d.page_content or "" # 获取文档内容
+            m = re.search(r"问题：(.*?)\n回答：(.*)", text, re.S)   # re.S：标志位，让 . 能够匹配包括换行符在内的所有字符，确保能跨行匹配。
+            quote_question = m.group(1).strip() if m else (md.get("question") or "") # 如果匹配成功，则取“问题”后的文字
+            quote_answer = m.group(2).strip() if m else text.strip()    # 如果匹配成功，则取“回答”后的文字
             preview = (quote_answer[:200] + "…") if len(quote_answer) > 200 else quote_answer
 
             sources.append(
@@ -311,18 +314,3 @@ class RagSystem:
             "sources": sources,
             "disclaimer": "以上内容仅供参考，不作为医疗诊断依据。出现紧急或严重症状请及时就医。",
         }
-
-
-if __name__ == "__main__":
-    # 演示：仅初始化，不触发 LLM 调用；如需测试问答可取消下面两行注释
-    rag = RagSystem()
-    while True:
-        use_answer = input("请输入你的问题：")
-        demo = rag.answer(use_answer, top_k=5)
-        print(demo["result"])
-        for s in demo["sources"]:
-            print(f"引用：{s.get('source')} 行 {s.get('row_index')} | {s.get('preview')}")
-        if input("是否继续？(y/n)") != "y":
-            break
-    
-

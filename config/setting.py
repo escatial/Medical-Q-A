@@ -13,7 +13,6 @@ class Setting:
     KNOWLEDGE_PATH = os.path.join(os.path.dirname(__file__), "../knowledge")
     DB_PATH = os.path.join(os.path.dirname(__file__), "../db")
     # rag配置
-    # 嵌入模型（有效的 HuggingFace repo id）
     EMBEDDING_MODEL = "moka-ai/m3e-base"
     # 供 tools/knowledge.py 使用的同名字段，保持一致
     EMBEDDING_MODEL_NAME = "BAAI/bge-small-zh-v1.5"

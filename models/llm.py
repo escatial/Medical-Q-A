@@ -30,7 +30,3 @@ class LLInitializer:
                 temperature=setting.Setting().TEMPERATURE,
             )
         return self.tongyi_llm
-    
-if __name__ == "__main__":
-    llm = LLInitializer().get_llm()
-    # print(llm.invoke("你好"))

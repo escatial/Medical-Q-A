@@ -42,7 +42,7 @@ def run_chat(cfg, top_k: int | None = None):
     while True:
         try:
             q = input("请输入你的问题：").strip()
-        except (EOFError, KeyboardInterrupt):
+        except (EOFError, KeyboardInterrupt):   # 中断程序
             print("\n已退出。")
             break
         if not q:
